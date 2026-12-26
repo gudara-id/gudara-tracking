@@ -132,6 +132,10 @@ export default function ProduksiDashboardClient({
   const dueDateInputRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setEditingDescription(selectedPo?.description || "");
+  }, [selectedPo?.id]);
+
   const stageNames = useMemo(
     () => (stages.length ? stages.map((stage) => stage.nama) : (KANBAN_PO_STATUSES as unknown as string[])),
     [stages]
@@ -1272,14 +1276,16 @@ export default function ProduksiDashboardClient({
                       Description
                     </div>
                     <textarea
-                      value={editingDescription || selectedPo.description || ""}
+                      value={editingDescription}
                       onFocus={() => setEditingDescription(selectedPo.description || "")}
                       onChange={(event) => setEditingDescription(event.target.value)}
                       onBlur={() => {
-                        updatePoMeta(selectedPo, { description: editingDescription });
-                        setEditingDescription("");
+                        const nextDescription = editingDescription;
+                        if (nextDescription !== (selectedPo.description || "")) {
+                          updatePoMeta(selectedPo, { description: nextDescription });
+                        }
                       }}
-                      className="min-h-24 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                      className="min-h-24 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
                       placeholder="Add a more detailed description..."
                     />
                   </div>
