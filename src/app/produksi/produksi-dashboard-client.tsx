@@ -76,6 +76,12 @@ function shortName(value: string) {
     .toUpperCase();
 }
 
+function mediaAttachmentUrl(attachment: { id: number; file_url: string }) {
+  return attachment.file_url?.startsWith("/api/po/attachments/")
+    ? attachment.file_url
+    : `/api/po/attachments/${attachment.id}`;
+}
+
 function getDueState(dueDate: string | null, thresholdDays = 2) {
   if (!dueDate) return null;
   const now = new Date();
@@ -761,7 +767,7 @@ export default function ProduksiDashboardClient({
                         stageBorder(stage)
                       } ${dueState?.urgent ? "ring-thread-300" : "ring-slate-200"}`}
                     >
-                      {coverAttachment?.file_url && (
+                      {coverAttachment && (
                         <div
                           role="button"
                           tabIndex={0}
@@ -769,19 +775,19 @@ export default function ProduksiDashboardClient({
                           onClick={(event) => {
                             event.preventDefault();
                             event.stopPropagation();
-                            setPreviewUrl(coverAttachment.file_url);
+                            setPreviewUrl(mediaAttachmentUrl(coverAttachment));
                           }}
                           onKeyDown={(event) => {
                             if (event.key === "Enter" || event.key === " ") {
                               event.preventDefault();
                               event.stopPropagation();
-                              setPreviewUrl(coverAttachment.file_url);
+                              setPreviewUrl(mediaAttachmentUrl(coverAttachment));
                             }
                           }}
                           className="relative h-28 w-full cursor-zoom-in overflow-hidden bg-slate-100"
                         >
                           <img
-                            src={coverAttachment.file_url}
+                            src={mediaAttachmentUrl(coverAttachment)}
                             alt={`Gambar ${po.nama_po} — klik untuk preview`}
                             className="h-full w-full object-cover transition group-hover:scale-[1.02]"
                           />
@@ -912,14 +918,14 @@ export default function ProduksiDashboardClient({
                           key={attachment.id}
                           role="button"
                           tabIndex={0}
-                          onClick={() => setPreviewUrl(attachment.file_url)}
-                          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setPreviewUrl(attachment.file_url)}
+                          onClick={() => setPreviewUrl(mediaAttachmentUrl(attachment))}
+                          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setPreviewUrl(mediaAttachmentUrl(attachment))}
                           className={`group relative block cursor-zoom-in overflow-hidden rounded-lg border bg-slate-100 ${
                             attachment.is_cover ? "order-first" : ""
                           }`}
                         >
                           <img
-                            src={attachment.file_url}
+                            src={mediaAttachmentUrl(attachment)}
                             alt={attachment.file_name}
                             className={`${attachment.is_cover ? "h-64 sm:h-80" : "h-32"} w-full object-cover transition group-hover:scale-[1.02]`}
                           />
@@ -1346,7 +1352,7 @@ export default function ProduksiDashboardClient({
                         selectedPo.attachments.map((attachment) => (
                           <a
                             key={attachment.id}
-                            href={attachment.file_url}
+                            href={mediaAttachmentUrl(attachment)}
                             target="_blank"
                             className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50"
                           >
