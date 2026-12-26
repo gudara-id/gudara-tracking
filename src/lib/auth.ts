@@ -2,8 +2,14 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const SESSION_COOKIE = "gudara_session";
-const secretKey = process.env.SESSION_SECRET || "dev-only-change-me-in-.env";
-const encodedKey = new TextEncoder().encode(secretKey);
+
+function getEncodedKey() {
+  const secretKey = process.env.SESSION_SECRET;
+  if (!secretKey && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET is required in production");
+  }
+  return new TextEncoder().encode(secretKey || "dev-only-change-me-in-.env");
+}
 
 export type SessionPayload = {
   userId: number;
@@ -17,7 +23,7 @@ export async function createSession(payload: SessionPayload) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("12h")
-    .sign(encodedKey);
+    .sign(getEncodedKey());
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
@@ -39,7 +45,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, encodedKey);
+    const { payload } = await jwtVerify(token, getEncodedKey());
     return payload as unknown as SessionPayload;
   } catch {
     return null;
@@ -50,7 +56,7 @@ export async function getSession(): Promise<SessionPayload | null> {
 export async function verifySessionToken(token: string | undefined) {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, encodedKey);
+    const { payload } = await jwtVerify(token, getEncodedKey());
     return payload as unknown as SessionPayload;
   } catch {
     return null;

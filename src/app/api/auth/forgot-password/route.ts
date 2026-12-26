@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getDB } from "@/lib/d1";
 import { isValidEmail } from "@/lib/validators";
+import { allowRequest, requestKey } from "@/lib/rate-limit";
 
 function hashToken(token: string) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -25,6 +26,9 @@ async function sendResetEmail(email: string, resetUrl: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!allowRequest(requestKey(req, "forgot-password"), 3, 60 * 60 * 1000)) {
+    return NextResponse.json({ message: "Jika email terdaftar, link reset password akan dikirim." });
+  }
   const { email } = await req.json();
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!isValidEmail(normalizedEmail)) {

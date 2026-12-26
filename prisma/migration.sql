@@ -48,6 +48,7 @@ CREATE TABLE "purchase_orders" (
   "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
   "nomor_po" TEXT NOT NULL,
   "barcode_po" TEXT NOT NULL,
+  "nama_konsumen" TEXT,
   "nama_po" TEXT NOT NULL,
   "nama_artikel" TEXT NOT NULL,
   "harga_satuan" DECIMAL NOT NULL,

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { nama_po, nama_artikel, harga_satuan, target_qty, articles = [], label, due_date, description } = body;
+  const { nama_konsumen, nama_po, nama_artikel, harga_satuan, target_qty, articles = [], label, due_date, description } = body;
 
   if (!nama_po || !nama_artikel || harga_satuan === undefined || harga_satuan === null) {
     return NextResponse.json({ error: "Nama PO, artikel, dan harga satuan wajib diisi" }, { status: 400 });
@@ -124,13 +124,14 @@ export async function POST(req: NextRequest) {
     const created = await db
       .prepare(
         `INSERT INTO purchase_orders
-          (nomor_po, barcode_po, nama_po, nama_artikel, harga_satuan, target_qty, status, label, due_date, description, created_by)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+          (nomor_po, barcode_po, nama_konsumen, nama_po, nama_artikel, harga_satuan, target_qty, status, label, due_date, description, created_by)
+                   VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
          RETURNING *`
       )
       .bind(
         nomor_po,
         barcode_po,
+        nama_konsumen || null,
         nama_po,
         nama_artikel,
         hargaNum,
@@ -214,7 +215,7 @@ export async function PATCH(req: NextRequest) {
   const isKurir = session.role === "kurir";
 
   const body = await req.json();
-  const { id, status, label, due_date, description, attachment } = body;
+  const { id, status, nama_konsumen, nama_po, label, due_date, description, attachment } = body;
   if (!id) {
     return NextResponse.json({ error: "ID PO wajib diisi" }, { status: 400 });
   }
@@ -275,6 +276,14 @@ export async function PATCH(req: NextRequest) {
     if (status) {
       sets.push(`status = ?${i++}`);
       values.push(status);
+    }
+    if (isAdmin && nama_konsumen !== undefined) {
+      sets.push(`nama_konsumen = ?${i++}`);
+      values.push(String(nama_konsumen).trim() || null);
+    }
+    if (isAdmin && nama_po !== undefined) {
+      sets.push(`nama_po = ?${i++}`);
+      values.push(String(nama_po).trim());
     }
     if (label !== undefined) {
       sets.push(`label = ?${i++}`);

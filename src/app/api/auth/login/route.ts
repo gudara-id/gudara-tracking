@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getDB } from '@/lib/d1'
 import { verifyPassword } from '@/lib/password'
 import { createSession } from '@/lib/auth'
+import { allowRequest, requestKey } from '@/lib/rate-limit'
 
 function redirectForRole(role: string) {
   if (role === 'admin_operasional') return '/produksi';
@@ -25,6 +26,9 @@ type UserRow = {
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!allowRequest(requestKey(request, "login"), 5, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: "Terlalu banyak percobaan. Coba lagi nanti." }, { status: 429 });
+  }
   try {
     const db = getDB();
 
@@ -80,10 +84,10 @@ export async function POST(request: NextRequest) {
       }
     }, { status: 200 });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Login Error:", error);
     return NextResponse.json(
-      { error: "Terjadi kesalahan pada server.", details: error.message },
+      { error: "Terjadi kesalahan pada server." },
       { status: 500 }
     );
   }

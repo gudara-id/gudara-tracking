@@ -42,6 +42,7 @@ export default function InputProduksiModal({
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
 }) {
+  const [namaKonsumen, setNamaKonsumen] = useState("");
   const [namaPo, setNamaPo] = useState("");
   const [label, setLabel] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -64,6 +65,7 @@ export default function InputProduksiModal({
   }, [open]);
 
   function resetForm() {
+    setNamaKonsumen("");
     setNamaPo("");
     setLabel("");
     setDueDate("");
@@ -142,6 +144,7 @@ export default function InputProduksiModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          nama_konsumen: namaKonsumen,
           nama_po: namaPo,
           nama_artikel: primary.nama_artikel,
           harga_satuan: hargaSatuanFinal,
@@ -178,15 +181,19 @@ export default function InputProduksiModal({
         <form onSubmit={handleSubmit} className="flex max-h-[72vh] flex-col gap-4 overflow-y-auto pr-1">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="nama_po">Nama PO / Konsumen</Label>
-              <Input id="nama_po" value={namaPo} onChange={(e) => setNamaPo(e.target.value)} autoFocus required />
+              <Label htmlFor="nama_konsumen">Nama Konsumen</Label>
+              <Input id="nama_konsumen" value={namaKonsumen} onChange={(e) => setNamaKonsumen(e.target.value)} autoFocus required />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="label">Label</Label>
-              <Input id="label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: MILANO" />
+              <Label htmlFor="nama_po">Nama PO</Label>
+              <Input id="nama_po" value={namaPo} onChange={(e) => setNamaPo(e.target.value)} required />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="due_date">Due Date</Label>
+              <Label htmlFor="label">Nomor SO (Label)</Label>
+              <Input id="label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: SO-001" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="due_date">Deadline</Label>
               <Input id="due_date" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>

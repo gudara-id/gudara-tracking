@@ -115,6 +115,7 @@ model PurchaseOrder {
   id           Int      @id @default(autoincrement())
   nomor_po     String   @unique
   barcode_po   String   @unique
+  nama_konsumen String?
   nama_po      String
   nama_artikel String
   harga_satuan Decimal

@@ -5,6 +5,7 @@ export type PoRow = {
   id: number;
   nomor_po: string;
   barcode_po: string;
+  nama_konsumen: string | null;
   nama_po: string;
   nama_artikel: string;
   harga_satuan: number;

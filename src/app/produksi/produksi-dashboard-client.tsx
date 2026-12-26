@@ -27,6 +27,7 @@ type PO = {
   id: number;
   nomor_po: string;
   barcode_po: string;
+  nama_konsumen: string | null;
   nama_po: string;
   nama_artikel: string;
   harga_satuan: number;
@@ -352,7 +353,7 @@ export default function ProduksiDashboardClient({
     }
   }
 
-  async function updatePoMeta(po: PO, patch: Partial<Pick<PO, "label" | "due_date" | "description">> & { attachment?: { file_name: string; file_url: string; is_cover?: boolean } }) {
+  async function updatePoMeta(po: PO, patch: Partial<Pick<PO, "nama_konsumen" | "nama_po" | "label" | "due_date" | "description">> & { attachment?: { file_name: string; file_url: string; is_cover?: boolean } }) {
     const res = await fetch("/api/po", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -807,6 +808,10 @@ export default function ProduksiDashboardClient({
                           <p className="line-clamp-2 text-xs font-semibold uppercase leading-4 text-slate-800">
                             {po.nama_po} - {po.nama_artikel}
                           </p>
+                          <p className="mt-1 truncate text-[11px] font-medium text-denim-700">
+                            {po.label || "SO belum diisi"}
+                          </p>
+                          {po.nama_konsumen && <p className="truncate text-[11px] text-slate-500">{po.nama_konsumen}</p>}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                           <span className="inline-flex items-center gap-1">
@@ -906,8 +911,16 @@ export default function ProduksiDashboardClient({
                         {selectedPo.target_qty ? ` - (${selectedPo.target_qty} PCS)` : ""}
                       </span>
                     </DialogTitle>
-                    <DialogDescription className="break-words">{selectedPo.nomor_po}</DialogDescription>
+                    <DialogDescription className="break-words">{selectedPo.label || "SO belum diisi"}</DialogDescription>
                   </DialogHeader>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label className="text-xs font-semibold text-slate-500">Nama Konsumen
+                      <input value={selectedPo.nama_konsumen ?? ""} onChange={(event) => setSelectedPo({ ...selectedPo, nama_konsumen: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_konsumen: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
+                    </label>
+                    <label className="text-xs font-semibold text-slate-500">Nama PO
+                      <input value={selectedPo.nama_po} onChange={(event) => setSelectedPo({ ...selectedPo, nama_po: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_po: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
+                    </label>
+                  </div>
 
                   {selectedPo.attachments?.length ? (
                     <div className="mt-4 flex flex-col gap-3">
