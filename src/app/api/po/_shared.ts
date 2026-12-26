@@ -110,10 +110,16 @@ export async function loadPoRelations(db: D1Database, poIds: number[]) {
       .prepare(`SELECT * FROM purchase_order_articles WHERE po_id IN (${placeholders}) ORDER BY id ASC`)
       .bind(...values)
       .all<PoArticleRow>(),
-    db
-      .prepare(`SELECT id, po_id, file_name, is_cover, "createdAt" FROM purchase_order_attachments WHERE po_id BETWEEN ?1 AND ?2 ORDER BY "createdAt" DESC`)
-      .bind(Math.min(...poIds), Math.max(...poIds))
-      .all<PoAttachmentRow>(),
+    Promise.all(
+      Array.from({ length: Math.ceil(poIds.length / 50) }, (_, index) => {
+        const chunk = poIds.slice(index * 50, index * 50 + 50);
+        const { placeholders: attachmentPlaceholders, values: attachmentValues } = inClause(chunk);
+        return db
+          .prepare(`SELECT id, po_id, file_name, is_cover, "createdAt" FROM purchase_order_attachments WHERE po_id IN (${attachmentPlaceholders}) ORDER BY "createdAt" DESC`)
+          .bind(...attachmentValues)
+          .all<PoAttachmentRow>();
+      })
+    ).then((batches) => ({ results: batches.flatMap((batch) => batch.results ?? []) })),
     db
       .prepare(
         `SELECT * FROM activity_logs WHERE entity = 'po' AND entity_id IN (${placeholders}) ORDER BY "createdAt" DESC LIMIT 300`
@@ -141,6 +147,7 @@ export async function loadPoRelations(db: D1Database, poIds: number[]) {
   const settled = <T,>(result: PromiseSettledResult<{ results?: T[] }>, label: string): T[] => {
     if (result.status === "fulfilled") return result.value.results ?? [];
     console.error(`loadPoRelations: ${label} query failed (table may not be migrated yet)`, result.reason);
+    if (label === "purchase_order_attachments") throw result.reason;
     return [];
   };
 
