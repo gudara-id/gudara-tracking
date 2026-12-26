@@ -77,9 +77,9 @@ function shortName(value: string) {
 }
 
 function mediaAttachmentUrl(attachment: { id: number; file_url: string }) {
-  return attachment.file_url?.startsWith("/api/po/attachments/")
-    ? attachment.file_url
-    : `/api/po/attachments/${attachment.id}`;
+  return attachment.file_url?.startsWith("data:image/") || attachment.file_url?.startsWith("/api/po/attachments/")
+      ? attachment.file_url
+      : `/api/po/attachments/${attachment.id}`;
 }
 
 function getDueState(dueDate: string | null, thresholdDays = 2) {
