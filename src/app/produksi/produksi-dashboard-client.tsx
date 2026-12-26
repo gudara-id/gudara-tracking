@@ -896,7 +896,7 @@ export default function ProduksiDashboardClient({
       >
         <DialogContent className="max-w-5xl overflow-x-hidden p-0">
           {selectedPo && (
-            <div className="grid min-h-0 max-h-[92vh] overflow-x-hidden overflow-y-auto lg:max-h-[86vh] lg:grid-cols-[1.35fr_0.85fr] lg:overflow-hidden">
+            <div className="grid min-h-0 max-h-[92vh] overflow-x-hidden overflow-y-auto lg:max-h-[86vh] lg:grid-cols-[1.35fr_0.85fr] lg:overflow-y-auto">
               <div className="min-w-0 lg:overflow-y-auto">
                 <div className={`flex h-28 items-center justify-between gap-3 border-b-4 px-6 ${stageBorder(normalizeStage(selectedPo.status))} bg-denim-900`}>
                   <span className="min-w-0 truncate font-mono text-xs text-denim-300">{selectedPo.barcode_po}</span>
