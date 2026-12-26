@@ -111,8 +111,8 @@ export async function loadPoRelations(db: D1Database, poIds: number[]) {
       .bind(...values)
       .all<PoArticleRow>(),
     db
-      .prepare(`SELECT id, po_id, file_name, is_cover, "createdAt" FROM purchase_order_attachments WHERE po_id IN (${placeholders}) ORDER BY "createdAt" DESC`)
-      .bind(...values)
+      .prepare(`SELECT id, po_id, file_name, is_cover, "createdAt" FROM purchase_order_attachments WHERE po_id BETWEEN ?1 AND ?2 ORDER BY "createdAt" DESC`)
+      .bind(Math.min(...poIds), Math.max(...poIds))
       .all<PoAttachmentRow>(),
     db
       .prepare(
