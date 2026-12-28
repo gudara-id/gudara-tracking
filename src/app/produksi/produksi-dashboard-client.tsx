@@ -564,7 +564,7 @@ export default function ProduksiDashboardClient({
             <h1 className="font-display text-sm font-bold uppercase tracking-wide text-denim-800">Gudara Production Board</h1>
             <p className="text-xs text-slate-500">Halo, {namaLengkap} - {filteredPos.length} dari {pos.length} PO tampil di board</p>
           </div>
-          <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:flex-wrap">
+          <div className="grid w-full grid-cols-2 gap-2 max-[360px]:grid-cols-1 lg:flex lg:w-auto lg:flex-wrap">
             {canCreatePo && <Button className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setModalOpen(true)}>+ Input Produksi</Button>}
             <Button variant="outline" className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setBarcodeOpen(true)}>
               <Printer className="mr-1.5 h-4 w-4" /> Cetak Label PO
@@ -699,6 +699,7 @@ export default function ProduksiDashboardClient({
         </div>
       </section>
 
+      <div className="px-3 pt-1 text-center text-[10px] text-slate-400 sm:hidden">Geser kiri/kanan untuk melihat kolom lain</div>
       <section className="relative flex h-[calc(100vh-190px)] min-h-[520px] snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-4 md:h-[calc(100vh-210px)] md:min-h-[520px]">
         {columnMenuStage && <div className="fixed inset-0 z-20" onClick={() => setColumnMenuStage(null)} />}
         {stageNames.map((stage, stageIndex) => (
@@ -802,7 +803,7 @@ export default function ProduksiDashboardClient({
                               setPreviewUrl(mediaAttachmentUrl(coverAttachment));
                             }
                           }}
-                          className="relative h-44 w-full cursor-zoom-in overflow-hidden bg-slate-100 sm:h-52"
+                          className="relative h-36 w-full cursor-zoom-in overflow-hidden bg-slate-100 sm:h-52"
                         >
                           <img
                             src={mediaAttachmentUrl(coverAttachment)}
