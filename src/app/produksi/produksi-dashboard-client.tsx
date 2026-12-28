@@ -1345,10 +1345,9 @@ export default function ProduksiDashboardClient({
                     </div>
                     <div className="overflow-hidden rounded-md border border-slate-200">
                       {(selectedPo.articles?.length ? selectedPo.articles : [{ id: 0, nama_artikel: selectedPo.nama_artikel, harga_satuan: selectedPo.harga_satuan, qty: selectedPo.target_qty }]).map((article) => (
-                        <div key={article.id} className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-b-0">
+                        <div key={article.id} className="grid grid-cols-[1fr_auto] gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-b-0">
                           <span className="font-medium text-slate-700">{article.nama_artikel}</span>
                           <span className="text-slate-500">{article.qty ? `${article.qty} pcs` : "-"}</span>
-                          <span className="font-medium">Rp {article.harga_satuan.toLocaleString("id-ID")}</span>
                         </div>
                       ))}
                     </div>
