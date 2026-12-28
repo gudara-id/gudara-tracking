@@ -81,6 +81,18 @@ function mediaAttachmentUrl(attachment: { id: number; file_url: string }) {
   return `/api/po/attachments/${attachment.id}`;
 }
 
+function formatJakartaDateTime(value: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
+}
+
 function getDueState(dueDate: string | null, thresholdDays = 2) {
   if (!dueDate) return null;
   const now = new Date();
@@ -102,6 +114,7 @@ export default function ProduksiDashboardClient({
   embedded?: boolean;
 }) {
   const isAdmin = role === "admin_operasional";
+  const canCreatePo = isAdmin;
   const [pos, setPos] = useState<PO[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -649,7 +662,7 @@ export default function ProduksiDashboardClient({
         </div>
       </div>
 
-      <section className="grid gap-3 px-3 py-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+      <section className="grid gap-3 px-3 py-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] 2xl:grid-cols-[repeat(5,minmax(0,1fr))]">
         <div className="rounded-md border-l-4 border-denim-500 bg-white p-4 shadow-sm ring-1 ring-black/5">
           <p className="text-xs font-semibold uppercase text-slate-500">PO berjalan</p>
           <p className="mt-1 font-display text-2xl font-bold text-denim-800">{dashboard.running}</p>
@@ -715,16 +728,18 @@ export default function ProduksiDashboardClient({
                 </button>
                 {columnMenuStage === stage && (
                   <div className="absolute right-0 top-full z-30 mt-1 w-56 rounded-md border border-slate-200 bg-white py-1 text-left text-xs normal-case text-slate-700 shadow-lg">
-                    <button
-                      type="button"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50"
-                      onClick={() => {
-                        setColumnMenuStage(null);
-                        setModalOpen(true);
-                      }}
-                    >
-                      <Plus className="h-3.5 w-3.5 text-slate-500" /> Tambah PO
-                    </button>
+                    {canCreatePo && (
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50"
+                        onClick={() => {
+                          setColumnMenuStage(null);
+                          setModalOpen(true);
+                        }}
+                      >
+                        <Plus className="h-3.5 w-3.5 text-slate-500" /> Tambah PO
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -787,7 +802,7 @@ export default function ProduksiDashboardClient({
                               setPreviewUrl(mediaAttachmentUrl(coverAttachment));
                             }
                           }}
-                          className="relative h-28 w-full cursor-zoom-in overflow-hidden bg-slate-100"
+                          className="relative h-44 w-full cursor-zoom-in overflow-hidden bg-slate-100 sm:h-52"
                         >
                           <img
                             src={mediaAttachmentUrl(coverAttachment)}
@@ -863,13 +878,15 @@ export default function ProduksiDashboardClient({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="border-t border-dashed border-slate-200 px-3 py-2 text-left text-xs text-slate-500 hover:bg-slate-50 hover:text-denim-700"
-            >
-              + Tambah PO
-            </button>
+            {canCreatePo && (
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="border-t border-dashed border-slate-200 px-3 py-2 text-left text-xs text-slate-500 hover:bg-slate-50 hover:text-denim-700"
+              >
+                + Tambah PO
+              </button>
+            )}
           </div>
         ))}
       </section>
@@ -894,7 +911,7 @@ export default function ProduksiDashboardClient({
           }
         }}
       >
-        <DialogContent className="max-w-5xl overflow-x-hidden p-0">
+        <DialogContent className="max-w-5xl overflow-x-hidden p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
           {selectedPo && (
             <div className="grid min-h-0 max-h-[92vh] overflow-x-hidden overflow-y-auto lg:max-h-[86vh] lg:grid-cols-[1.35fr_0.85fr] lg:overflow-y-auto">
               <div className="min-w-0 lg:overflow-y-auto">
@@ -1409,7 +1426,7 @@ export default function ProduksiDashboardClient({
                       selectedPo.activityLogs.slice(0, 12).map((log) => (
                         <div key={log.id} className="border-l-2 border-slate-200 pl-3">
                           <p className="break-words text-xs font-medium text-slate-800">{log.summary}</p>
-                          <p className="mt-0.5 text-[11px] text-slate-400">{format(new Date(log.createdAt), "dd/MM/yyyy HH:mm")}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-400">{formatJakartaDateTime(log.createdAt)} WIB</p>
                         </div>
                       ))
                     ) : (
