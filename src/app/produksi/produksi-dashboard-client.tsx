@@ -1425,13 +1425,13 @@ export default function ProduksiDashboardClient({
       <PoBarcodeLabelsDialog open={barcodeOpen} onOpenChange={setBarcodeOpen} pos={selectedPo ? [selectedPo] : filteredPos} />
 
       <Dialog open={!!previewUrl} onOpenChange={(open) => !open && setPreviewUrl(null)}>
-        <DialogContent className="max-w-4xl border-none bg-transparent p-0 shadow-none ring-0">
-          <div className="relative flex min-h-[300px] w-full items-center justify-center">
+        <DialogContent className="max-h-[95vh] max-w-[95vw] border-none bg-transparent p-0 shadow-none ring-0">
+          <div className="relative flex max-h-[95vh] min-h-[300px] w-full items-center justify-center overflow-hidden">
             {previewUrl && (
               <img
                 src={previewUrl}
                 alt="Preview"
-                className="max-h-[90vh] w-auto max-w-full rounded-lg object-contain shadow-2xl ring-1 ring-white/20"
+                className="block max-h-[88vh] max-w-[90vw] w-auto rounded-lg object-contain shadow-2xl ring-1 ring-white/20"
               />
             )}
             <button
