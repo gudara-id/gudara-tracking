@@ -675,7 +675,7 @@ export default function ProduksiDashboardClient({
           <p className="text-xs font-semibold uppercase text-slate-500">Deadline dekat/lewat</p>
           <p className="mt-1 font-display text-2xl font-bold text-thread-600">{dashboard.dueSoon}</p>
         </div>
-        <div className="rounded-md bg-white p-4 shadow-sm ring-1 ring-black/5 lg:col-span-3">
+        <div className="hidden rounded-md bg-white p-4 shadow-sm ring-1 ring-black/5 lg:col-span-3">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
             <BarChart3 className="h-4 w-4 text-denim-600" /> Total produksi per bulan
           </div>
@@ -699,7 +699,7 @@ export default function ProduksiDashboardClient({
         </div>
       </section>
 
-      <section className="relative flex h-[65vh] min-h-[380px] snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-4 md:h-[calc(100vh-276px)] md:min-h-[430px] md:snap-none">
+      <section className="relative flex h-[calc(100vh-190px)] min-h-[520px] snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-4 md:h-[calc(100vh-210px)] md:min-h-[520px]">
         {columnMenuStage && <div className="fixed inset-0 z-20" onClick={() => setColumnMenuStage(null)} />}
         {stageNames.map((stage, stageIndex) => (
           <div
@@ -1453,7 +1453,7 @@ export default function ProduksiDashboardClient({
             )}
             <button
               onClick={() => setPreviewUrl(null)}
-              className="absolute -top-4 -right-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80"
+              className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm transition hover:bg-black/90 sm:right-4 sm:top-4"
               aria-label="Tutup preview"
             >
               <Plus className="h-6 w-6 rotate-45" />
