@@ -564,17 +564,17 @@ export default function ProduksiDashboardClient({
             <h1 className="font-display text-sm font-bold uppercase tracking-wide text-denim-800">Gudara Production Board</h1>
             <p className="text-xs text-slate-500">Halo, {namaLengkap} - {filteredPos.length} dari {pos.length} PO tampil di board</p>
           </div>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-            <Button className="shrink-0" onClick={() => setModalOpen(true)}>+ Input Produksi</Button>
-            <Button variant="outline" className="shrink-0" onClick={() => setBarcodeOpen(true)}>
-              <Printer className="mr-2 h-4 w-4" /> Cetak Label PO
+          <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:flex-wrap">
+            {canCreatePo && <Button className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setModalOpen(true)}>+ Input Produksi</Button>}
+            <Button variant="outline" className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setBarcodeOpen(true)}>
+              <Printer className="mr-1.5 h-4 w-4" /> Cetak Label PO
             </Button>
-            <Button variant="outline" className="shrink-0" onClick={fetchPos}>
+            <Button variant="outline" className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={fetchPos}>
               Refresh
             </Button>
             {isAdmin && (
-              <Button variant="outline" className="shrink-0 border-red-200 text-red-600 hover:bg-red-50" onClick={() => setCancelledOpen(true)}>
-                <Ban className="mr-2 h-4 w-4" /> Dibatalkan ({cancelledPos.length})
+              <Button variant="outline" className="w-full whitespace-nowrap border-red-200 text-xs text-red-600 hover:bg-red-50 sm:text-sm" onClick={() => setCancelledOpen(true)}>
+                <Ban className="mr-1.5 h-4 w-4" /> Dibatalkan ({cancelledPos.length})
               </Button>
             )}
           </div>
