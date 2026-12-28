@@ -559,7 +559,7 @@ export default function ProduksiDashboardClient({
       {!embedded && <Sidebar fallbackName={namaLengkap} />}
       <main className={embedded ? "min-w-0 flex-1 bg-slate-100 text-slate-900" : "min-h-screen min-w-0 flex-1 bg-slate-100 pb-24 text-slate-900 md:pb-0"}>
       <div className={embedded ? "sticky top-0 z-20 border-b border-dashed border-thread-300 bg-slate-100/95 px-4 py-3 backdrop-blur" : "sticky top-14 z-20 border-b border-dashed border-thread-300 bg-slate-100/95 px-4 py-3 backdrop-blur md:top-0"}>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-start">
           <div>
             <h1 className="font-display text-sm font-bold uppercase tracking-wide text-denim-800">Gudara Production Board</h1>
             <p className="text-xs text-slate-500">Halo, {namaLengkap} - {filteredPos.length} dari {pos.length} PO tampil di board</p>
