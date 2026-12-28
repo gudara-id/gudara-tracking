@@ -565,18 +565,18 @@ export default function ProduksiDashboardClient({
             <p className="text-xs text-slate-500">Halo, {namaLengkap} - {filteredPos.length} dari {pos.length} PO tampil di board</p>
           </div>
           <div className="grid w-full grid-cols-2 gap-2 max-[360px]:grid-cols-1 md:flex md:w-auto md:flex-wrap">
-            {canCreatePo && <Button className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setModalOpen(true)}>+ Input Produksi</Button>}
-            <Button variant="outline" className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={() => setBarcodeOpen(true)}>
-              <Printer className="mr-1.5 h-4 w-4" /> Cetak Label PO
-            </Button>
-            <Button variant="outline" className="w-full whitespace-nowrap text-xs sm:text-sm" onClick={fetchPos}>
-              Refresh
-            </Button>
-            {isAdmin && (
-              <Button variant="outline" className="w-full whitespace-nowrap border-red-200 text-xs text-red-600 hover:bg-red-50 sm:text-sm" onClick={() => setCancelledOpen(true)}>
-                <Ban className="mr-1.5 h-4 w-4" /> Dibatalkan ({cancelledPos.length})
-              </Button>
-            )}
+            {canCreatePo && <Button className="w-full whitespace-nowrap px-3 text-xs sm:text-sm md:w-auto" onClick={() => setModalOpen(true)}>+ Input Produksi</Button>}
+                        <Button variant="outline" className="w-full whitespace-nowrap px-3 text-xs sm:text-sm md:w-auto" onClick={() => setBarcodeOpen(true)}>
+                          <Printer className="mr-1.5 h-4 w-4" /> Cetak Label PO
+                        </Button>
+                        <Button variant="outline" className="w-full whitespace-nowrap px-3 text-xs sm:text-sm md:w-auto" onClick={fetchPos}>
+                          Refresh
+                        </Button>
+                        {isAdmin && (
+                          <Button variant="outline" className="w-full whitespace-nowrap border-red-200 px-3 text-xs text-red-600 hover:bg-red-50 sm:text-sm md:w-auto" onClick={() => setCancelledOpen(true)}>
+                            <Ban className="mr-1.5 h-4 w-4" /> Dibatalkan ({cancelledPos.length})
+                          </Button>
+                        )}
           </div>
         </div>
 
