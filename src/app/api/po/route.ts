@@ -215,7 +215,7 @@ export async function PATCH(req: NextRequest) {
   const isKurir = session.role === "kurir";
 
   const body = await req.json();
-  const { id, status, nama_konsumen, nama_po, label, due_date, description, attachment } = body;
+  const { id, status, nama_konsumen, nama_po, label, due_date, description, target_qty, attachment } = body;
   if (!id) {
     return NextResponse.json({ error: "ID PO wajib diisi" }, { status: 400 });
   }
@@ -284,6 +284,14 @@ export async function PATCH(req: NextRequest) {
     if (isAdmin && nama_po !== undefined) {
       sets.push(`nama_po = ?${i++}`);
       values.push(String(nama_po).trim());
+    }
+    if (isAdmin && target_qty !== undefined) {
+      const qty = Number(target_qty);
+      if (!Number.isInteger(qty) || qty <= 0) {
+        return NextResponse.json({ error: "QTY harus berupa angka bulat lebih dari 0" }, { status: 400 });
+      }
+      sets.push(`target_qty = ?${i++}`);
+      values.push(qty);
     }
     if (label !== undefined) {
       sets.push(`label = ?${i++}`);

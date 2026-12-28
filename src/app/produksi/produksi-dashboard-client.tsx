@@ -357,7 +357,7 @@ export default function ProduksiDashboardClient({
     }
   }
 
-  async function updatePoMeta(po: PO, patch: Partial<Pick<PO, "nama_konsumen" | "nama_po" | "label" | "due_date" | "description">> & { attachment?: { file_name: string; file_url: string; is_cover?: boolean } }) {
+  async function updatePoMeta(po: PO, patch: Partial<Pick<PO, "nama_konsumen" | "nama_po" | "label" | "due_date" | "description" | "target_qty">> & { attachment?: { file_name: string; file_url: string; is_cover?: boolean } }) {
     const res = await fetch("/api/po", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -1297,13 +1297,26 @@ export default function ProduksiDashboardClient({
                         Detail Produksi
                       </div>
                       <dl className="space-y-2 text-sm">
-                        <div className="flex justify-between gap-4">
-                          <dt className="text-slate-500">Harga Satuan</dt>
-                          <dd className="font-medium">Rp {selectedPo.harga_satuan.toLocaleString("id-ID")}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4">
                           <dt className="text-slate-500">Target QTY</dt>
-                          <dd className="font-medium">{selectedPo.target_qty ?? "-"}</dd>
+                          <dd>
+                            <input
+                              type="number"
+                              min="1"
+                              value={selectedPo.target_qty ?? ""}
+                              onChange={(event) => {
+                                const value = event.target.value;
+                                setSelectedPo({ ...selectedPo, target_qty: value ? Number(value) : null });
+                              }}
+                              onBlur={(event) => {
+                                const value = Number(event.target.value);
+                                if (Number.isInteger(value) && value > 0 && value !== selectedPo.target_qty) {
+                                  updatePoMeta(selectedPo, { target_qty: value });
+                                }
+                              }}
+                              className="h-9 w-24 rounded-md border border-slate-200 px-2 text-right text-sm"
+                            />
+                          </dd>
                         </div>
                         <div className="flex justify-between gap-4">
                           <dt className="text-slate-500">Dibuat</dt>
