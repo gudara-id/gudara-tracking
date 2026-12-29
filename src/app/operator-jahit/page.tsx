@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import JahitDashboardClient from "../jahit/jahit-dashboard-client";
+import ProduksiDashboardClient from "../produksi/produksi-dashboard-client";
 
 
 export default async function OperatorJahitPage() {
@@ -8,5 +8,5 @@ export default async function OperatorJahitPage() {
   if (!session) redirect("/");
   if (session.role !== "operator_jahit") redirect("/produksi");
 
-  return <JahitDashboardClient namaLengkap={session.nama_lengkap} readOnly />;
+  return <ProduksiDashboardClient namaLengkap={session.nama_lengkap} role={session.role} readOnly />;
 }

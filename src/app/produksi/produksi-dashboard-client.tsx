@@ -107,13 +107,15 @@ export default function ProduksiDashboardClient({
   namaLengkap,
   role,
   embedded = false,
+  readOnly = false,
 }: {
   namaLengkap: string;
   role: string;
   /** When rendered as a tab inside a combined dashboard, skip the own Sidebar/page chrome. */
   embedded?: boolean;
+  readOnly?: boolean;
 }) {
-  const isAdmin = role === "admin_operasional";
+  const isAdmin = role === "admin_operasional" && !readOnly;
   const canCreatePo = isAdmin;
   const [pos, setPos] = useState<PO[]>([]);
   const [loading, setLoading] = useState(true);
