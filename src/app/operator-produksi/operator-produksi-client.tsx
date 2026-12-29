@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CalendarDays, CheckSquare, Image as ImageIcon, ListChecks, Package, Square, Tag, Users } from "lucide-react";
+import { CalendarDays, CheckSquare, Image as ImageIcon, ListChecks, Package, Search, Square, Tag, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Sidebar from "@/components/Sidebar";
 
@@ -49,6 +49,8 @@ export default function OperatorProduksiClient({ namaLengkap }: { namaLengkap: s
   const [loading, setLoading] = useState(true);
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [selectedPo, setSelectedPo] = useState<PO | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [labelFilter, setLabelFilter] = useState("");
 
   const fetchAll = useCallback(async () => {
     const [stagesRes, poRes] = await Promise.all([fetch("/api/tahapan"), fetch("/api/po")]);
@@ -65,15 +67,25 @@ export default function OperatorProduksiClient({ namaLengkap }: { namaLengkap: s
     fetchAll();
   }, [fetchAll]);
 
+  const labelOptions = useMemo(() => Array.from(new Set(pos.map((po) => po.label).filter(Boolean) as string[])).sort(), [pos]);
+  const filteredPos = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return pos.filter((po) => {
+      const matchesSearch = !q || [po.nomor_po, po.nama_po, po.nama_artikel, po.label ?? "", ...(po.articles ?? []).map((article) => article.nama_artikel)]
+        .some((value) => value.toLowerCase().includes(q));
+      return matchesSearch && (!labelFilter || po.label === labelFilter);
+    });
+  }, [pos, searchQuery, labelFilter]);
+
   const posByStage = useMemo(() => {
     const map = new Map<string, PO[]>();
-    for (const po of pos) {
+    for (const po of filteredPos) {
       const list = map.get(po.status) ?? [];
       list.push(po);
       map.set(po.status, list);
     }
     return map;
-  }, [pos]);
+  }, [filteredPos]);
 
   async function movePoToStage(poId: number, newStatus: string) {
     const po = pos.find((p) => p.id === poId);
@@ -130,6 +142,21 @@ export default function OperatorProduksiClient({ namaLengkap }: { namaLengkap: s
           <p className="truncate text-xs text-slate-500">
             Halo, {namaLengkap} - geser kartu PO antar tahapan &amp; centang checklist tugas Anda
           </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_220px]">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="h-10 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-denim-500"
+                placeholder="Cari nomor PO, barcode, nama PO, artikel, atau label"
+              />
+            </div>
+            <select value={labelFilter} onChange={(event) => setLabelFilter(event.target.value)} className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm">
+              <option value="">Semua label</option>
+              {labelOptions.map((label) => <option key={label} value={label}>{label}</option>)}
+            </select>
+          </div>
         </div>
 
         {loading ? (
