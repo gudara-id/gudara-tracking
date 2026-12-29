@@ -940,11 +940,15 @@ export default function ProduksiDashboardClient({
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div>
                       <p className="text-xs font-semibold text-slate-500">Nama Konsumen</p>
-                      <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_konsumen || "-"}</p>
+                      {isAdmin ? (
+                        <input value={selectedPo.nama_konsumen ?? ""} onChange={(event) => setSelectedPo({ ...selectedPo, nama_konsumen: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_konsumen: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
+                      ) : <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_konsumen || "-"}</p>}
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-slate-500">Nama PO</p>
-                      <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_po}</p>
+                      {isAdmin ? (
+                        <input value={selectedPo.nama_po} onChange={(event) => setSelectedPo({ ...selectedPo, nama_po: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_po: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
+                      ) : <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_po}</p>}
                     </div>
                   </div>
 
@@ -1320,7 +1324,19 @@ export default function ProduksiDashboardClient({
                         <div className="flex items-center justify-between gap-4">
                           <dt className="text-slate-500">Target QTY</dt>
                           <dd>
-                            <span className="font-medium">{selectedPo.target_qty ?? "-"}</span>
+                            {isAdmin ? (
+                              <input
+                                type="number"
+                                min="1"
+                                value={selectedPo.target_qty ?? ""}
+                                onChange={(event) => setSelectedPo({ ...selectedPo, target_qty: event.target.value ? Number(event.target.value) : null })}
+                                onBlur={(event) => {
+                                  const value = Number(event.target.value);
+                                  if (Number.isInteger(value) && value > 0 && value !== selectedPo.target_qty) updatePoMeta(selectedPo, { target_qty: value });
+                                }}
+                                className="h-9 w-24 rounded-md border border-slate-200 px-2 text-right text-sm"
+                              />
+                            ) : <span className="font-medium">{selectedPo.target_qty ?? "-"}</span>}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4">
