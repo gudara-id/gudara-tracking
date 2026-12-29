@@ -931,7 +931,7 @@ export default function ProduksiDashboardClient({
                     <DialogTitle className="flex items-start gap-3 text-xl sm:text-2xl">
                       <Circle className="mt-1 h-5 w-5 shrink-0" />
                       <span className="min-w-0 break-words">
-                        {selectedPo.nama_po} - {selectedPo.nama_artikel}
+                        {selectedPo.nama_konsumen || "-"} - {selectedPo.nama_po}
                         {selectedPo.target_qty ? ` - (${selectedPo.target_qty} PCS)` : ""}
                       </span>
                     </DialogTitle>
