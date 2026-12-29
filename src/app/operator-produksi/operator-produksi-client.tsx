@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CalendarDays, CheckSquare, ListChecks, Package, Square, Tag, Users } from "lucide-react";
+import { CalendarDays, CheckSquare, Image as ImageIcon, ListChecks, Package, Square, Tag, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Sidebar from "@/components/Sidebar";
 
@@ -22,7 +22,12 @@ type PO = {
   articles: { id: number; nama_artikel: string; qty: number | null }[];
   members: Member[];
   checklistItems: ChecklistItem[];
+  attachments: { id: number; file_name: string; file_url: string; is_cover: boolean }[];
 };
+
+function attachmentUrl(attachment: { id: number }) {
+  return `/api/po/attachments/${attachment.id}`;
+}
 
 type StageRow = { id: number; nama: string; urutan: number };
 
@@ -162,8 +167,16 @@ export default function OperatorProduksiClient({ namaLengkap }: { namaLengkap: s
                             draggable
                             onDragStart={() => setDraggedId(po.id)}
                             onClick={() => setSelectedPo(po)}
-                            className={`cursor-grab rounded-md border-l-4 ${accent} bg-white p-2.5 shadow-sm transition hover:shadow-md active:cursor-grabbing`}
+                            className={`cursor-grab overflow-hidden rounded-md border-l-4 ${accent} bg-white shadow-sm transition hover:shadow-md active:cursor-grabbing`}
                           >
+                            {po.attachments?.length > 0 && (
+                              <img
+                                src={attachmentUrl(po.attachments.find((item) => item.is_cover) ?? po.attachments[0])}
+                                alt={`Gambar ${po.nama_po}`}
+                                className="h-32 w-full object-cover"
+                              />
+                            )}
+                            <div className="p-2.5">
                             <p className="truncate text-sm font-semibold text-slate-800">{po.nama_po}</p>
                             <p className="truncate text-[11px] text-slate-400">{po.nomor_po}</p>
                             {po.label && (
@@ -184,6 +197,7 @@ export default function OperatorProduksiClient({ namaLengkap }: { namaLengkap: s
                                   <ListChecks className="h-3 w-3" /> {doneCount}/{po.checklistItems.length}
                                 </span>
                               )}
+                            </div>
                             </div>
                           </div>
                         );
