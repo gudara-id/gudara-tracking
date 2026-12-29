@@ -938,12 +938,14 @@ export default function ProduksiDashboardClient({
                     <DialogDescription className="break-words">{selectedPo.label || "SO belum diisi"}</DialogDescription>
                   </DialogHeader>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <label className="text-xs font-semibold text-slate-500">Nama Konsumen
-                      <input value={selectedPo.nama_konsumen ?? ""} onChange={(event) => setSelectedPo({ ...selectedPo, nama_konsumen: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_konsumen: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
-                    </label>
-                    <label className="text-xs font-semibold text-slate-500">Nama PO
-                      <input value={selectedPo.nama_po} onChange={(event) => setSelectedPo({ ...selectedPo, nama_po: event.target.value })} onBlur={(event) => updatePoMeta(selectedPo, { nama_po: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal" />
-                    </label>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500">Nama Konsumen</p>
+                      <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_konsumen || "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500">Nama PO</p>
+                      <p className="mt-1 text-sm font-medium text-slate-700">{selectedPo.nama_po}</p>
+                    </div>
                   </div>
 
                   {selectedPo.attachments?.length ? (
@@ -1188,9 +1190,9 @@ export default function ProduksiDashboardClient({
                     )}
                   </div>
 
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <p className="mb-2 text-xs font-semibold text-slate-500">Labels</p>
+                  {isAdmin && <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="mb-2 text-xs font-semibold text-slate-500">Labels</p>
                       <div className="flex gap-2">
                         <input
                           ref={labelInputRef}
@@ -1216,7 +1218,7 @@ export default function ProduksiDashboardClient({
                         className="h-10 w-full rounded-md border border-slate-200 px-3 text-sm"
                       />
                     </div>
-                  </div>
+                  </div>}
 
                   <div className="mt-8">
                     <div className="mb-3 flex items-center justify-between">
@@ -1290,7 +1292,7 @@ export default function ProduksiDashboardClient({
                     </div>
                   </div>
 
-                  <div className="mt-8">
+                  {isAdmin && <div className="mt-8">
                     <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
                       <MoreHorizontal className="h-4 w-4" />
                       Description
@@ -1301,14 +1303,12 @@ export default function ProduksiDashboardClient({
                       onChange={(event) => setEditingDescription(event.target.value)}
                       onBlur={() => {
                         const nextDescription = editingDescription;
-                        if (nextDescription !== (selectedPo.description || "")) {
-                          updatePoMeta(selectedPo, { description: nextDescription });
-                        }
+                        if (nextDescription !== (selectedPo.description || "")) updatePoMeta(selectedPo, { description: nextDescription });
                       }}
                       className="min-h-24 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
                       placeholder="Add a more detailed description..."
                     />
-                  </div>
+                  </div>}
 
                   <div className="mt-8 grid gap-4 sm:grid-cols-2">
                     <div className="rounded-md border border-slate-200 p-4">
@@ -1320,22 +1320,7 @@ export default function ProduksiDashboardClient({
                         <div className="flex items-center justify-between gap-4">
                           <dt className="text-slate-500">Target QTY</dt>
                           <dd>
-                            <input
-                              type="number"
-                              min="1"
-                              value={selectedPo.target_qty ?? ""}
-                              onChange={(event) => {
-                                const value = event.target.value;
-                                setSelectedPo({ ...selectedPo, target_qty: value ? Number(value) : null });
-                              }}
-                              onBlur={(event) => {
-                                const value = Number(event.target.value);
-                                if (Number.isInteger(value) && value > 0 && value !== selectedPo.target_qty) {
-                                  updatePoMeta(selectedPo, { target_qty: value });
-                                }
-                              }}
-                              className="h-9 w-24 rounded-md border border-slate-200 px-2 text-right text-sm"
-                            />
+                            <span className="font-medium">{selectedPo.target_qty ?? "-"}</span>
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4">
